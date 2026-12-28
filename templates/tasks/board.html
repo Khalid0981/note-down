@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Kanban Board — NoteDown{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
+    <div>
+      <h1 class="h3 fw-extrabold mb-1">Kanban Board</h1>
+      <p class="text-body-secondary mb-0">
+        Drag and drop tasks across columns—or use quick actions—to update progress instantly.
+      </p>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a href="{% url 'tasks:dashboard' %}" class="btn btn-outline-secondary btn-sm px-3">
+        <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+      </a>
+      <a href="{% url 'tasks:create' %}?next=board" class="btn btn-primary btn-sm px-3 fw-semibold">
+        <i class="bi bi-plus-lg me-1"></i> New Task
+      </a>
+    </div>
+  </div>
+
+  <!-- Compact Filter Bar -->
+  <div class="nd-card p-3 mb-4">
+    <form method="get" action="{% url 'tasks:board' %}" class="row g-2 align-items-center">
+      <div class="col-12 col-md-5">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-transparent"><i class="bi bi-search"></i></span>
+          <input
+            type="search"
+            name="q"
+            value="{{ search_query }}"
+            class="form-control"
+            placeholder="Filter board tasks..."
+            aria-label="Filter board tasks"
+          />
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <select name="priority" class="form-select form-select-sm" data-auto-submit>
+          <option value="">All Priorities</option>
+          {% for value, label in priority_choices %}
+            <option value="{{ value }}" {% if priority_filter == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <select name="category" class="form-select form-select-sm" data-auto-submit>
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+            <option value="{{ cat.pk }}" {% if category_filter == cat.pk|stringformat:"s" %}selected{% endif %}>
+              {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-1 d-grid">
+        <a href="{% url 'tasks:board' %}" class="btn btn-outline-secondary btn-sm" title="Reset filters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3-Column Board -->
+  <div class="row g-3">
+    {% for col in columns %}
+      <div class="col-12 col-lg-4">
+        <section class="nd-kanban-col" data-kanban-col data-status="{{ col.status }}">
+          <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi {{ col.icon }} text-{{ col.accent }}"></i>
+              <h2 class="h6 fw-bold mb-0">{{ col.label }}</h2>
+              <span class="badge rounded-pill text-bg-{{ col.accent }}" data-col-count>
+                {{ col.tasks|length }}
+              </span>
+            </div>
+            <a
+              href="{% url 'tasks:create' %}?status={{ col.status }}&next=board"
+              class="btn btn-sm btn-outline-secondary py-0 px-2"
+              title="Add task to {{ col.label }}"
+            >
+              <i class="bi bi-plus"></i>
+            </a>
+          </div>
+
+          <div class="nd-kanban-list" data-kanban-list>
+            {% for task in col.tasks %}
+              <article
+                class="nd-task-card nd-kanban-card priority-{{ task.priority_css }} {% if task.is_completed %}is-completed{% endif %}"
+                draggable="true"
+                data-kanban-card
+                data-task-id="{{ task.pk }}"
+                data-status-url="{% url 'tasks:status' task.pk %}"
+              >
+                <div class="p-3">
+                  <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <a href="{% url 'tasks:detail' task.pk %}" class="nd-task-title small fs-6">
+                      {{ task.title }}
+                    </a>
+                    <div class="dropdown">
+                      <button
+                        class="btn btn-link btn-sm text-body-secondary p-0"
+                        type="button"
+                        data-bs-toggle="dropdown"
+                        aria-label="Move or edit task"
+                      >
+                        <i class="bi bi-three-dots-vertical"></i>
+                      </button>
+                      <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                        <li class="dropdown-header small">Move to</li>
+                        {% for target in columns %}
+                          {% if target.status != col.status %}
+                            <li>
+                              <form method="post" action="{% url 'tasks:status' task.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="{{ target.status }}" />
+                                <input type="hidden" name="next" value="{% url 'tasks:board' %}" />
+                                <button type="submit" class="dropdown-item small py-1">
+                                  <i class="bi {{ target.icon }} text-{{ target.accent }} me-2"></i>{{ target.label }}
+                                </button>
+                              </form>
+                            </li>
+                          {% endif %}
+                        {% endfor %}
+                        <li><hr class="dropdown-divider my-1" /></li>
+                        <li>
+                          <a class="dropdown-item small py-1" href="{% url 'tasks:edit' task.pk %}">
+                            <i class="bi bi-pencil me-2"></i>Edit
+                          </a>
+                        </li>
+                        <li>
+                          <button
+                            type="button"
+                            class="dropdown-item small py-1 text-danger"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteConfirmModal"
+                            data-delete-url="{% url 'tasks:delete' task.pk %}"
+                            data-delete-title="{{ task.title }}"
+                            data-delete-next="board"
+                          >
+                            <i class="bi bi-trash3 me-2"></i>Delete
+                          </button>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  {% if task.description %}
+                    <p class="nd-task-desc small mb-2">{{ task.description }}</p>
+                  {% endif %}
+
+                  <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top">
+                    <div class="d-flex flex-wrap align-items-center gap-1">
+                      <span class="nd-priority-pill priority-{{ task.priority_css }}">
+                        {{ task.get_priority_display }}
+                      </span>
+                      {% if task.category %}
+                        <span class="nd-cat-chip">
+                          <span class="nd-cat-dot" style="background-color: {{ task.category.color }};"></span>
+                          {{ task.category.name }}
+                        </span>
+                      {% endif %}
+                    </div>
+                    {% if task.due_date %}
+                      <span class="small {% if task.is_overdue %}text-danger fw-semibold{% else %}text-body-secondary{% endif %}">
+                        <i class="bi bi-calendar-event me-1"></i>{{ task.due_date|date:"M d" }}
+                      </span>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          <div
+            class="text-center text-body-secondary small py-4 border border-dashed rounded-3 mt-2 {% if col.tasks %}d-none{% endif %}"
+            data-col-empty
+          >
+            <i class="bi bi-inbox d-block fs-4 mb-1 opacity-50"></i>
+            Drop a task here
+          </div>
+        </section>
+      </div>
+    {% endfor %}
+  </div>
+{% endblock %}

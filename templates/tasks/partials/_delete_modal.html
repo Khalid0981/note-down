@@ -1,0 +1,29 @@
+<!-- Reusable Bootstrap Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="deleteConfirmModalLabel">
+          <i class="bi bi-trash3 text-danger"></i> Confirm Deletion
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">
+          Are you sure you want to permanently delete
+          <strong id="deleteConfirmTitle">this item</strong>? This action cannot be undone.
+        </p>
+      </div>
+      <div class="modal-footer border-top">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteConfirmForm" method="post" action="">
+          {% csrf_token %}
+          <input type="hidden" id="deleteConfirmNext" name="next" value="" />
+          <button type="submit" class="btn btn-danger btn-sm px-3 fw-semibold">
+            <i class="bi bi-trash3 me-1"></i> Delete
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

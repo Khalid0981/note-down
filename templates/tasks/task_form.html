@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{% if is_edit %}Edit Task{% else %}New Task{% endif %} — NoteDown{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <nav aria-label="breadcrumb" class="mb-3 small">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'tasks:dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+          {% if is_edit %}
+            <li class="breadcrumb-item"><a href="{% url 'tasks:detail' task.pk %}" class="text-decoration-none">{{ task.title|truncatechars:32 }}</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+          {% else %}
+            <li class="breadcrumb-item active" aria-current="page">New Task</li>
+          {% endif %}
+        </ol>
+      </nav>
+
+      <div class="nd-card p-4 p-md-5">
+        <div class="mb-4">
+          <h1 class="h3 fw-extrabold mb-1">
+            {% if is_edit %}Edit Task{% else %}Create New Task{% endif %}
+          </h1>
+          <p class="text-body-secondary mb-0">
+            {% if is_edit %}
+              Update details, adjust priorities, or reschedule this task.
+            {% else %}
+              Capture what needs to get done with clear priority and due date.
+            {% endif %}
+          </p>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if next_target %}<input type="hidden" name="next" value="{{ next_target }}" />{% endif %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger py-2 small">
+              {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="mb-3">
+            <label for="{{ form.title.id_for_label }}" class="form-label fw-semibold">
+              Task Title <span class="text-danger">*</span>
+            </label>
+            {{ form.title }}
+            {% for err in form.title.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <label for="{{ form.description.id_for_label }}" class="form-label fw-semibold mb-0">
+                Description / Notes
+              </label>
+              <span class="small text-body-secondary" data-counter-for="{{ form.description.id_for_label }}"></span>
+            </div>
+            {{ form.description }}
+            {% for err in form.description.errors %}
+              <div class="text-danger small mt-1">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6 col-lg-3">
+              <label for="{{ form.status.id_for_label }}" class="form-label fw-semibold small">Status</label>
+              {{ form.status }}
+              {% for err in form.status.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <label for="{{ form.priority.id_for_label }}" class="form-label fw-semibold small">Priority</label>
+              {{ form.priority }}
+              {% for err in form.priority.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <label for="{{ form.due_date.id_for_label }}" class="form-label fw-semibold small">Due Date</label>
+              {{ form.due_date }}
+              {% for err in form.due_date.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+              <div class="d-flex justify-content-between align-items-center">
+                <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold small mb-2">Category</label>
+                <a href="{% url 'tasks:categories' %}" class="small text-decoration-none mb-2">+ Manage</a>
+              </div>
+              {{ form.category }}
+              {% for err in form.category.errors %}
+                <div class="text-danger small mt-1">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between gap-2 pt-3 border-top">
+            <a
+              href="{% if is_edit %}{% url 'tasks:detail' task.pk %}{% else %}{% url 'tasks:dashboard' %}{% endif %}"
+              class="btn btn-outline-secondary px-4"
+            >
+              Cancel
+            </a>
+            <button type="submit" class="btn btn-primary px-4 fw-semibold">
+              <i class="bi {% if is_edit %}bi-check2{% else %}bi-plus-lg{% endif %} me-1"></i>
+              {% if is_edit %}Save Changes{% else %}Create Task{% endif %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}

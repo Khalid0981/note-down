@@ -1,0 +1,84 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Create Account — NoteDown{% endblock %}
+
+{% block auth_content %}
+  <div class="mb-4">
+    <h2 class="fw-extrabold mb-1">Create your workspace</h2>
+    <p class="text-body-secondary mb-0">Start organizing your goals and tasks in seconds.</p>
+  </div>
+
+  <div class="nd-card p-4">
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger py-2 small" role="alert">
+          {% for err in form.non_field_errors %}<div>{{ err }}</div>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="mb-3">
+        <label for="{{ form.full_name.id_for_label }}" class="form-label fw-semibold small">
+          {{ form.full_name.label }}
+        </label>
+        {{ form.full_name }}
+        {% for err in form.full_name.errors %}
+          <div class="text-danger small mt-1">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold small">
+          {{ form.email.label }}
+        </label>
+        {{ form.email }}
+        {% for err in form.email.errors %}
+          <div class="text-danger small mt-1">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="mb-3">
+        <label for="{{ form.password1.id_for_label }}" class="form-label fw-semibold small">
+          Password
+        </label>
+        <div class="input-group">
+          {{ form.password1 }}
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        {% if form.password1.errors %}
+          {% for err in form.password1.errors %}
+            <div class="text-danger small mt-1">{{ err }}</div>
+          {% endfor %}
+        {% else %}
+          <div class="form-text small">Use at least 8 characters with letters and numbers.</div>
+        {% endif %}
+      </div>
+
+      <div class="mb-4">
+        <label for="{{ form.password2.id_for_label }}" class="form-label fw-semibold small">
+          Confirm Password
+        </label>
+        <div class="input-group">
+          {{ form.password2 }}
+          <button class="btn btn-outline-secondary" type="button" data-password-toggle aria-label="Show password">
+            <i class="bi bi-eye"></i>
+          </button>
+        </div>
+        {% for err in form.password2.errors %}
+          <div class="text-danger small mt-1">{{ err }}</div>
+        {% endfor %}
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+        Create Account <i class="bi bi-check2-circle ms-1"></i>
+      </button>
+    </form>
+  </div>
+
+  <p class="text-center text-body-secondary small mt-4 mb-0">
+    Already have an account?
+    <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in</a>
+  </p>
+{% endblock %}

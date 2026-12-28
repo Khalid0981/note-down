@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}{{ task.title }} — NoteDown{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <nav aria-label="breadcrumb" class="mb-3 small">
+        <ol class="breadcrumb mb-0">
+          <li class="breadcrumb-item"><a href="{% url 'tasks:dashboard' %}" class="text-decoration-none">Dashboard</a></li>
+          <li class="breadcrumb-item active" aria-current="page">Task Detail</li>
+        </ol>
+      </nav>
+
+      <div class="nd-card p-4 p-md-5 mb-4 border-start border-4 {% if task.priority == 'URGENT' %}border-danger{% elif task.priority == 'HIGH' %}border-warning{% elif task.priority == 'MEDIUM' %}border-primary{% else %}border-secondary{% endif %}">
+        <!-- Header & Actions -->
+        <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-3 pb-3 mb-4 border-bottom">
+          <div class="flex-grow-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+              <span class="nd-priority-pill priority-{{ task.priority_css }}">
+                <i class="bi bi-flag-fill" style="font-size: 0.65rem;"></i>
+                {{ task.get_priority_display }} Priority
+              </span>
+              <span class="badge rounded-pill {{ task.status_badge_class }}">
+                {{ task.get_status_display }}
+              </span>
+              {% if task.is_overdue %}
+                <span class="badge rounded-pill text-bg-danger">Overdue</span>
+              {% elif task.is_due_today %}
+                <span class="badge rounded-pill text-bg-warning">Due Today</span>
+              {% endif %}
+              {% if task.category %}
+                <span class="nd-cat-chip">
+                  <span class="nd-cat-dot" style="background-color: {{ task.category.color }};"></span>
+                  {{ task.category.name }}
+                </span>
+              {% endif %}
+            </div>
+            <h1 class="h2 fw-extrabold mb-0 {% if task.is_completed %}text-decoration-line-through text-body-secondary{% endif %}">
+              {{ task.title }}
+            </h1>
+          </div>
+
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <a href="{% url 'tasks:edit' task.pk %}" class="btn btn-outline-primary btn-sm px-3">
+              <i class="bi bi-pencil me-1"></i> Edit
+            </a>
+            <button
+              type="button"
+              class="btn btn-outline-danger btn-sm px-3"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteConfirmModal"
+              data-delete-url="{% url 'tasks:delete' task.pk %}"
+              data-delete-title="{{ task.title }}"
+            >
+              <i class="bi bi-trash3 me-1"></i> Delete
+            </button>
+          </div>
+        </div>
+
+        <!-- Description Body -->
+        <div class="mb-4">
+          <h2 class="h6 text-uppercase text-body-secondary fw-bold mb-2">Description</h2>
+          {% if task.description %}
+            <div class="nd-description-full p-3 rounded-3 bg-body-tertiary border">{{ task.description }}</div>
+          {% else %}
+            <p class="text-body-secondary fst-italic mb-0">No additional description added for this task.</p>
+          {% endif %}
+        </div>
+
+        <!-- Quick Status Switcher -->
+        <div class="mb-4">
+          <h2 class="h6 text-uppercase text-body-secondary fw-bold mb-2">Update Status</h2>
+          <div class="d-flex flex-wrap gap-2">
+            {% for value, label in status_choices %}
+              <form method="post" action="{% url 'tasks:status' task.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="{{ value }}" />
+                <button
+                  type="submit"
+                  class="btn btn-sm px-3 {% if task.status == value %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+                  {% if task.status == value %}disabled{% endif %}
+                >
+                  {% if value == "COMPLETED" %}<i class="bi bi-check-circle me-1"></i>{% elif value == "IN_PROGRESS" %}<i class="bi bi-hourglass-split me-1"></i>{% else %}<i class="bi bi-circle me-1"></i>{% endif %}
+                  {{ label }}
+                </button>
+              </form>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Metadata Grid -->
+        <div class="row g-3 pt-3 border-top small text-body-secondary">
+          <div class="col-6 col-md-3">
+            <div class="fw-semibold text-body mb-1">Due Date</div>
+            {% if task.due_date %}
+              <span class="{% if task.is_overdue %}text-danger fw-semibold{% endif %}">
+                <i class="bi bi-calendar-event me-1"></i>{{ task.due_date|date:"M d, Y" }}
+              </span>
+            {% else %}
+              <span>Not scheduled</span>
+            {% endif %}
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="fw-semibold text-body mb-1">Created</div>
+            <span><i class="bi bi-clock me-1"></i>{{ task.created_at|date:"M d, Y H:i" }}</span>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="fw-semibold text-body mb-1">Last Updated</div>
+            <span><i class="bi bi-arrow-repeat me-1"></i>{{ task.updated_at|date:"M d, Y H:i" }}</span>
+          </div>
+          <div class="col-6 col-md-3">
+            <div class="fw-semibold text-body mb-1">Completed At</div>
+            {% if task.completed_at %}
+              <span class="text-success"><i class="bi bi-check2-circle me-1"></i>{{ task.completed_at|date:"M d, Y H:i" }}</span>
+            {% else %}
+              <span>—</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <a href="{% url 'tasks:dashboard' %}" class="btn btn-outline-secondary btn-sm px-3">
+          <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <a href="{% url 'tasks:board' %}" class="btn btn-outline-secondary btn-sm px-3">
+          <i class="bi bi-kanban me-1"></i> Open Board
+        </a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

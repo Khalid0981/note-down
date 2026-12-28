@@ -1,209 +1,144 @@
-# 📝 Note-Taking App
+# ✅ NoteDown — Full-Stack Task Manager
 
-A full-stack note-taking application built using the **PERN Stack (PostgreSQL, Express.js, React.js, and Node.js)**. This project provides a foundation for creating and managing personal notes through a modern web interface.
+**NoteDown** is a production-ready, responsive full-stack task manager built with **Django 6, PostgreSQL, HTML5, CSS3, Vanilla JavaScript, and Bootstrap 5.3** following the Django MVT (Model–View–Template) architecture.
 
-## 🚀 Tech Stack
+> *Previously built as a decoupled PERN (PostgreSQL, Express, React, Node) note-taking app, NoteDown was converted into a unified, server-rendered Django MVT monolith for stronger default security, lower architectural complexity, faster first paint, and richer task-management features.*
 
-### Frontend
-
-- **React 19** – UI development
-- **Vite 8** – Frontend development and build tooling
-- **Tailwind CSS 4** – Utility-first styling
-- **DaisyUI 5** – UI components
-- **React Router 8** – Client-side routing
-- **Axios** – HTTP requests
-- **Lucide React** – Icons
-- **React Hot Toast** – Notifications
-
-### Backend
-
-- **Node.js** – JavaScript runtime
-- **Express.js 5** – REST API framework
-- **PostgreSQL** – Relational database
-- **node-postgres (pg)** – PostgreSQL connectivity
-- **dotenv** – Environment variable management
-- **CORS** – Cross-origin resource sharing
-- **Nodemon** – Development server auto-restart
-
-## 📂 Project Structure
-
-```text
-pern-note-taking-app/
-├── client/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/
-│   ├── index.js
-│   ├── package.json
-│   └── .env
-│
-└── README.md
-```
+---
 
 ## ✨ Features
 
-- Full-stack architecture using the PERN Stack
-- React-based frontend
-- Express.js backend API
-- PostgreSQL database integration
-- HTTP requests using Axios
-- Interactive UI components with DaisyUI
-- Toast notifications
-- Client-side routing
+### Task Management
+- **KPI Dashboard** with live aggregated counters (`Total`, `In Progress`, `Completed`, `Overdue`) and an overall completion progress bar.
+- **Responsive 3-Column Kanban Board** (`/board/`) with **HTML5 drag-and-drop** status updates backed by AJAX/CSRF requests, plus one-click move menus for touch devices.
+- **Full Task CRUD** with title, rich notes/description, status (`To Do`, `In Progress`, `Completed`), priority (`Low`, `Medium`, `High`, `Urgent`), optional due date, and color-coded category.
+- **Instant Completion Toggle** via AJAX directly from task cards (updates badge, strikethrough, overdue state, and KPI stats without reloading the page).
+- **Smart Search, Filtering & Sorting** — search titles/descriptions, filter by status, priority, category, or due status (`overdue`, `today`, `upcoming`), sort by newest, due date, priority, updated time, or title, with query-preserving pagination.
+- **Color-Coded Categories** with per-user case-insensitive uniqueness and safe deletion (tasks remain intact without a category).
+- **Bulk Clear Completed** action with Bootstrap confirmation modal.
 
-*Note: Update this section as you confirm the complete functionality implemented in the application.*
+### Authentication & Security
+- **Email-first Authentication** — register with full name + email, sign in with email (case-insensitive) or username, and choose *Keep me signed in*.
+- **Profile & Security Settings** — edit account details and change password without dropping the active session.
+- **Session & CSRF Hardening** — `HttpOnly`, `SameSite=Lax` cookies, CSRF tokens on every form and `fetch` call, `POST`-only state-changing actions, open-redirect protection on `next` URLs, and production HTTPS/HSTS flags when `DEBUG=False`.
+- **Strict Per-User Isolation** — every query and mutation is scoped to `request.user`.
+- **Django Admin** customized for managing users, categories, and tasks.
 
-## ⚙️ Installation & Setup
+### User Experience
+- **Light & Dark Mode** toggle persisted in `localStorage` and applied before first paint (no theme flash).
+- **Fully Responsive** across desktop, tablet, and mobile viewports.
+- **Custom Error Pages** (`403`, `404`, `500`), live description character counter, password visibility toggles, reusable delete confirmation modal, and toast notifications.
 
-Follow these steps to run the project locally.
+---
+
+## 🏗️ Project Structure
+
+```text
+notedown/                   # Django project settings, URLs, WSGI/ASGI, /health/ endpoint
+accounts/                   # Authentication, email backend, forms, profile & security views
+tasks/                      # Category & Task models, services, forms, CRUD, board & AJAX views
+templates/
+├── base.html               # Master responsive layout with navbar, theme toggle & messages
+├── accounts/               # Split-screen auth pages & profile management
+├── tasks/                  # Dashboard, Kanban board, forms, detail, categories & partials
+└── 403.html, 404.html, 500.html
+static/
+├── css/style.css           # Custom design system built on Bootstrap 5.3
+├── js/app.js               # Theme switcher, AJAX toggles, Kanban drag-and-drop, modals, toasts
+└── favicon.svg
+manage.py
+requirements.txt
+Procfile
+build.sh
+.env.example
+```
+
+---
+
+## 🚀 Local Setup
 
 ### Prerequisites
+- **Python 3.12+** (tested on Python 3.14)
+- **PostgreSQL 14+** (tested on PostgreSQL 18)
 
-Make sure you have installed:
-
-- [Node.js](https://nodejs.org/) (v20+)
-- [PostgreSQL](https://www.postgresql.org/)
-- [Git](https://git-scm.com/)
-
-### 1. Clone the Repository
+### 1. Clone & Create a Virtual Environment
 
 ```bash
-git clone https://github.com/Khalid0981/pern-note-taking-app.git
-cd pern-note-taking-app
+git clone <your-repo-url>
+cd note-down
+python -m venv .venv
 ```
 
-### 2. Setup the Backend
+Activate the virtual environment:
+- **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
+- **macOS / Linux:** `source .venv/bin/activate`
+
+### 2. Install Dependencies
 
 ```bash
-cd server
-npm install
+pip install -r requirements.txt
 ```
 
-Copy `server/.env.example` to `server/.env` and configure your values:
+### 3. Configure Environment Variables
 
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/notes_db
-PORT=3000
-NODE_ENV=development
-CLIENT_URL=http://localhost:5173
-JWT_SECRET=replace_with_a_long_random_secret
-JWT_EXPIRES_IN=7d
-```
-
-Generate a strong `JWT_SECRET` (e.g. `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`).
-
-Start the backend server:
+Copy `.env.example` to `.env` and fill in your PostgreSQL connection string and secret key:
 
 ```bash
-npm run dev
+cp .env.example .env
 ```
 
-The `users` and `notes` tables are created automatically on startup if they do not exist.
-
-### 3. Setup the Frontend
-
-Open a new terminal:
+Generate a strong `SECRET_KEY`:
 
 ```bash
-cd client
-npm install
-npm run dev
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
 ```
 
-By default, the Vite dev server proxies `/api` requests to `http://localhost:3000`. Open `http://localhost:5173` in your browser.
-
-## 📜 Available Scripts
-
-### Client
-
-| Command           | Description                       |
-| ----------------- | --------------------------------- |
-| `npm run dev`     | Start the Vite development server |
-| `npm run build`   | Build the production frontend     |
-| `npm run lint`    | Run ESLint                        |
-| `npm run preview` | Preview the production build      |
-
-### Server
-
-| Command         | Description                        |
-| --------------- | ---------------------------------- |
-| `npm start`     | Start the production server        |
-| `npm run dev`   | Start the backend using Nodemon    |
-
-## 🗄️ Database
-
-The server automatically initializes the `users` and `notes` tables on startup:
+Create your PostgreSQL database:
 
 ```sql
-CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(255) NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
-CREATE TABLE IF NOT EXISTS notes (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    title VARCHAR(255) NOT NULL,
-    content TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+CREATE DATABASE notedown_db;
 ```
 
-## 🔐 API Endpoints
+### 4. Apply Migrations & Run the Server
 
-- `POST /api/auth/register` – Create an account and receive a JWT
-- `POST /api/auth/login` – Sign in and receive a JWT
-- `GET /api/auth/me` – Get the currently authenticated user (Bearer token required)
-- `GET /api/notes`, `POST /api/notes`, `GET /api/notes/:id`, `PUT /api/notes/:id`, `DELETE /api/notes/:id` – Scoped strictly to the authenticated user
+```bash
+python manage.py migrate
+python manage.py createsuperuser   # optional, for /admin/
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/` in your browser.
+
+---
+
+## 🧪 Running Tests
+
+```bash
+python manage.py test
+```
+
+The test suite covers registration, duplicate email protection, case-insensitive email login, `POST`-only logout, open-redirect prevention, profile/password updates, strict cross-user isolation, full Task CRUD, search/filtering, overdue metrics, AJAX completion toggles, Kanban JSON status updates, category uniqueness, and the `/health/` readiness probe.
+
+---
 
 ## 🚢 Deployment Notes
 
-### Backend (`server/`)
-- **Start command:** `npm start`
-- **Health check:** `GET /api/health`
-- **Environment variables:**
-  - `DATABASE_URL` – PostgreSQL connection string (SSL is automatically enabled in production for non-localhost hosts; override with `DB_SSL=true|false`)
-  - `JWT_SECRET` – Required secret for signing JWTs (must be at least 32 characters in production)
-  - `JWT_EXPIRES_IN` – Optional token lifetime (defaults to `7d`)
-  - `NODE_ENV=production`
-  - `CLIENT_URL` – Allowed frontend origin(s), comma-separated (e.g. `https://your-app.vercel.app`)
-  - `PORT` – Provided automatically by most hosts (defaults to `3000`)
+Includes `Procfile` and `build.sh` for one-step deployment (e.g. Render, Railway, Fly.io) using **Gunicorn** and **WhiteNoise**:
 
-### Frontend (`client/`)
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Environment variables:**
-  - `VITE_API_URL` – Full backend API URL including `/api` (e.g. `https://your-api.onrender.com/api`)
-- **SPA routing:** Configure your static host to rewrite all routes to `/index.html` so direct visits to `/create` and `/note/:id` do not 404.
+- **Build command:** `./build.sh` (installs requirements, runs `collectstatic`, runs `migrate`)
+- **Start command:** `gunicorn notedown.wsgi:application --log-file -`
+- **Health check path:** `/health/`
+- **Required production environment variables:**
+  - `SECRET_KEY` – long random string
+  - `DEBUG=False`
+  - `DATABASE_URL` – managed PostgreSQL connection URL
+  - `ALLOWED_HOSTS` – comma-separated domain(s)
+  - `CSRF_TRUSTED_ORIGINS` – comma-separated `https://...` origin(s)
+  - `SECURE_SSL_REDIRECT=True` (behind HTTPS)
+  - `DB_SSL_REQUIRE=True` (for cloud Postgres providers that require TLS)
 
-## 🖥️ Screenshots
-
-Screenshots of the application will be added here.
-
-
-## 🔮 Future Improvements
-
-- User authentication and authorization
-- Enhanced note organization
-- Search and filtering
-- Improved responsive UI
-- Deployment to a cloud platform
-
-## 👨‍💻 Author
-
-**Muhammad Khalid**
-
-Aspiring Software Engineer
-
-- GitHub: [Khalid0981](https://github.com/Khalid0981)
+---
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+MIT License

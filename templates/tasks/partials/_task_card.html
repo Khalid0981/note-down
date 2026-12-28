@@ -1,0 +1,123 @@
+<article
+  class="nd-task-card priority-{{ task.priority_css }} {% if task.is_completed %}is-completed{% endif %}"
+  data-task-card
+  data-task-id="{{ task.pk }}"
+>
+  <div class="p-3 d-flex flex-column flex-grow-1">
+    <!-- Top Row: Complete Toggle + Title + Quick Actions -->
+    <div class="d-flex align-items-start gap-2 mb-2">
+      <form method="post" action="{% url 'tasks:toggle' task.pk %}" data-ajax-toggle class="mt-1">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="nd-check-btn {% if task.is_completed %}checked{% endif %}"
+          title="{% if task.is_completed %}Mark as To Do{% else %}Mark as Completed{% endif %}"
+          aria-label="Toggle task completion for {{ task.title }}"
+        >
+          <i class="bi bi-check-lg" style="font-size: 0.85rem;"></i>
+        </button>
+      </form>
+
+      <div class="flex-grow-1 min-w-0">
+        <a href="{% url 'tasks:detail' task.pk %}" class="nd-task-title fs-6">
+          {{ task.title }}
+        </a>
+      </div>
+
+      <div class="dropdown">
+        <button
+          class="btn btn-link btn-sm text-body-secondary p-0 px-1"
+          type="button"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+          aria-label="Task actions"
+        >
+          <i class="bi bi-three-dots-vertical"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+          <li>
+            <a class="dropdown-item small py-2" href="{% url 'tasks:detail' task.pk %}">
+              <i class="bi bi-eye me-2"></i> View Details
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item small py-2" href="{% url 'tasks:edit' task.pk %}">
+              <i class="bi bi-pencil me-2"></i> Edit Task
+            </a>
+          </li>
+          <li><hr class="dropdown-divider my-1" /></li>
+          <li>
+            <button
+              type="button"
+              class="dropdown-item small py-2 text-danger"
+              data-bs-toggle="modal"
+              data-bs-target="#deleteConfirmModal"
+              data-delete-url="{% url 'tasks:delete' task.pk %}"
+              data-delete-title="{{ task.title }}"
+            >
+              <i class="bi bi-trash3 me-2"></i> Delete
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Description Excerpt -->
+    {% if task.description %}
+      <p class="nd-task-desc mb-3 ps-4 ms-2">{{ task.description }}</p>
+    {% else %}
+      <div class="mb-3"></div>
+    {% endif %}
+
+    <!-- Badges Row -->
+    <div class="d-flex flex-wrap align-items-center gap-2 mt-auto pt-2 border-top">
+      <span class="nd-priority-pill priority-{{ task.priority_css }}">
+        <i class="bi bi-flag-fill" style="font-size: 0.65rem;"></i>
+        {{ task.get_priority_display }}
+      </span>
+
+      <span class="badge rounded-pill {{ task.status_badge_class }}" data-status-badge>
+        {{ task.get_status_display }}
+      </span>
+
+      {% if task.category %}
+        <a
+          href="{% url 'tasks:dashboard' %}?category={{ task.category.pk }}"
+          class="nd-cat-chip"
+          title="Filter by {{ task.category.name }}"
+        >
+          <span class="nd-cat-dot" style="background-color: {{ task.category.color }};"></span>
+          {{ task.category.name }}
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Footer: Due Date -->
+    <div class="d-flex align-items-center justify-content-between mt-2 pt-1 small text-body-secondary">
+      <div>
+        {% if task.due_date %}
+          <span class="{% if task.is_overdue %}text-danger fw-semibold{% elif task.is_due_today %}text-warning-emphasis fw-semibold{% endif %}">
+            <i class="bi bi-calendar-event me-1"></i>
+            {% if task.is_due_today %}
+              Due Today
+            {% else %}
+              {{ task.due_date|date:"M d, Y" }}
+            {% endif %}
+          </span>
+          <span
+            class="badge text-bg-danger ms-1 {% if not task.is_overdue %}d-none{% endif %}"
+            data-overdue-badge
+            style="font-size: 0.65rem;"
+          >
+            Overdue
+          </span>
+        {% else %}
+          <span class="opacity-75"><i class="bi bi-calendar me-1"></i>No due date</span>
+        {% endif %}
+      </div>
+      <span class="opacity-75" title="Updated {{ task.updated_at|date:'M d, Y H:i' }}">
+        {{ task.updated_at|timesince }} ago
+      </span>
+    </div>
+  </div>
+</article>

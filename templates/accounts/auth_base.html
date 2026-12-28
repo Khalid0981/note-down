@@ -1,0 +1,130 @@
+{% load static %}
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}NoteDown{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("notedown-theme");
+          if (saved === "dark" || saved === "light") {
+            document.documentElement.setAttribute("data-bs-theme", saved);
+          } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            document.documentElement.setAttribute("data-bs-theme", "dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link href="{% static 'css/style.css' %}" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="nd-auth-wrapper container-fluid p-0">
+      <div class="row g-0 w-100">
+        <!-- Brand Hero Panel (visible on lg+) -->
+        <div class="col-lg-5 d-none d-lg-flex flex-column justify-content-between p-5 nd-auth-hero">
+          <div class="position-relative" style="z-index: 1;">
+            <a href="{% url 'accounts:login' %}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none fw-extrabold fs-4">
+              <span class="nd-brand-mark" style="background: rgba(255,255,255,0.2); box-shadow: none;">
+                <i class="bi bi-check2-square"></i>
+              </span>
+              <span>NoteDown</span>
+            </a>
+          </div>
+
+          <div class="position-relative my-auto py-5" style="z-index: 1;">
+            <span class="badge rounded-pill bg-white bg-opacity-25 text-white fw-semibold px-3 py-2 mb-3">
+              Focus &bull; Organize &bull; Ship
+            </span>
+            <h1 class="display-6 fw-extrabold mb-3">Turn scattered notes into finished tasks.</h1>
+            <p class="lead opacity-75 mb-4" style="font-size: 1.05rem;">
+              A fast, distraction-free task manager powered by Django &amp; PostgreSQL with smart prioritization, Kanban boards, and secure accounts.
+            </p>
+
+            <div class="d-flex flex-column gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <span class="nd-auth-feature-icon"><i class="bi bi-kanban"></i></span>
+                <div>
+                  <div class="fw-semibold">Dashboard &amp; Kanban Board</div>
+                  <div class="small opacity-75">Switch between structured lists and drag-and-drop columns.</div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="nd-auth-feature-icon"><i class="bi bi-funnel"></i></span>
+                <div>
+                  <div class="fw-semibold">Categories, Priorities &amp; Due Dates</div>
+                  <div class="small opacity-75">Never miss an urgent deadline with smart overdue tracking.</div>
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span class="nd-auth-feature-icon"><i class="bi bi-shield-check"></i></span>
+                <div>
+                  <div class="fw-semibold">Private &amp; Secure by Default</div>
+                  <div class="small opacity-75">Session-based authentication with CSRF protection and strict isolation.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="position-relative small opacity-75" style="z-index: 1;">
+            &copy; {% now "Y" %} NoteDown Task Manager
+          </div>
+        </div>
+
+        <!-- Form Panel -->
+        <div class="col-lg-7 d-flex flex-column justify-content-center align-items-center p-4 p-md-5 position-relative">
+          <div class="position-absolute top-0 end-0 p-3">
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm rounded-circle"
+              style="width: 36px; height: 36px; padding: 0;"
+              data-theme-toggle
+              aria-label="Toggle dark mode"
+            >
+              <i class="bi bi-moon-stars-fill"></i>
+            </button>
+          </div>
+
+          <div class="w-100" style="max-width: 440px;">
+            <div class="d-lg-none text-center mb-4">
+              <div class="d-inline-flex align-items-center gap-2 fw-extrabold fs-4">
+                <span class="nd-brand-mark"><i class="bi bi-check2-square"></i></span>
+                <span>NoteDown</span>
+              </div>
+            </div>
+
+            {% if messages %}
+              {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0 shadow-sm small" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            {% block auth_content %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+  </body>
+</html>
